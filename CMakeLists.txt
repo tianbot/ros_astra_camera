@@ -6,6 +6,11 @@ find_package(catkin REQUIRED camera_info_manager dynamic_reconfigure image_trans
 find_package(Boost REQUIRED COMPONENTS system thread)
 
 find_package(libuvc REQUIRED)
+if(TARGET LibUVC::UVCShared)
+  set(ASTRA_LIBUVC_LIBRARIES LibUVC::UVCShared)
+else()
+  set(ASTRA_LIBUVC_LIBRARIES ${libuvc_LIBRARIES})
+endif()
 
 #MACHINE = $(shell uname -m)
 execute_process(COMMAND uname -m  OUTPUT_VARIABLE  MACHINES )
@@ -140,13 +145,13 @@ endif()
 add_executable(camera_node src/libuvc_camera/main.cpp
                            src/libuvc_camera/camera_driver.cpp
                            src/astra_device_type.cpp)
-target_link_libraries(camera_node ${libuvc_LIBRARIES} ${Boost_LIBRARIES} ${catkin_LIBRARIES})
+target_link_libraries(camera_node ${ASTRA_LIBUVC_LIBRARIES} ${Boost_LIBRARIES} ${catkin_LIBRARIES})
 add_dependencies(camera_node ${PROJECT_NAME}_gencfg ${PROJECT_NAME}_generate_messages_cpp)
 
 add_library(libuvc_camera_nodelet src/libuvc_camera/nodelet.cpp
                                   src/libuvc_camera/camera_driver.cpp
                                   src/astra_device_type.cpp)
-target_link_libraries(libuvc_camera_nodelet ${libuvc_LIBRARIES} ${Boost_LIBRARIES} ${catkin_LIBRARIES})
+target_link_libraries(libuvc_camera_nodelet ${ASTRA_LIBUVC_LIBRARIES} ${Boost_LIBRARIES} ${catkin_LIBRARIES})
 add_dependencies(libuvc_camera_nodelet ${PROJECT_NAME}_gencfg ${PROJECT_NAME}_generate_messages_cpp)
 
 install(TARGETS astra_wrapper astra_camera_nodelet astra_camera_node astra_list_devices astra_driver_lib ${ADDITIONAL_EXECUTABLES}
