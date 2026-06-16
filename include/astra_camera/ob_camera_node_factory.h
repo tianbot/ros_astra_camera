@@ -27,7 +27,9 @@
 #include "ob_context.h"
 #include "std_msgs/Empty.h"
 #include "uvc_camera_driver.h"
+#ifdef ASTRA_CAMERA_HAS_BACKWARD_ROS
 #include <backward_ros/backward.hpp>
+#endif
 namespace astra_camera {
 class OBCameraNodeFactory {
  public:
@@ -79,6 +81,8 @@ class OBCameraNodeFactory {
   pthread_mutexattr_t astra_device_lock_attr_;
   uint8_t* astra_device_lock_shm_ptr_ = nullptr;
   int astra_device_lock_shm_id_ = -1;
+#ifdef ASTRA_CAMERA_HAS_BACKWARD_ROS
   static backward::SignalHandling sh;
+#endif
 };
 }  // namespace astra_camera

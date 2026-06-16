@@ -14,7 +14,6 @@ if (CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 endif ()
 
 find_package(catkin REQUIRED
-  backward_ros
   cv_bridge
   dynamic_reconfigure
   image_geometry
@@ -33,6 +32,15 @@ find_package(Eigen3 REQUIRED)
 find_package(Boost REQUIRED)
 find_package(PkgConfig REQUIRED)
 find_package(Threads REQUIRED)
+find_package(backward_ros QUIET)
+find_library(DW_LIBRARY dw)
+set(ASTRA_CAMERA_OPTIONAL_LIBRARIES)
+if (DW_LIBRARY)
+  list(APPEND ASTRA_CAMERA_OPTIONAL_LIBRARIES ${DW_LIBRARY})
+endif ()
+if (backward_ros_FOUND)
+  add_definitions(-DASTRA_CAMERA_HAS_BACKWARD_ROS)
+endif ()
 pkg_search_module(LIBUVC REQUIRED libuvc)
 if (NOT LIBUVC_FOUND)
   message(FATAL_ERROR "libuvc is not found")
@@ -114,7 +122,6 @@ catkin_package(
   std_srvs
   message_filters
   camera_info_manager
-  backward_ros
 )
 
 add_definitions(-Dlibuvc_VERSION_MAJOR=${libuvc_VERSION_MAJOR})
@@ -145,6 +152,7 @@ target_include_directories(${PROJECT_NAME} PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
   ${catkin_INCLUDE_DIRS}
+  ${backward_ros_INCLUDE_DIRS}
   ${Boost_INCLUDE_DIRS}
   ${libuvc_INCLUDE_DIRS}
   ${OpenCV_INCLUDED_DIRS}
@@ -153,7 +161,7 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 )
 target_link_libraries(${PROJECT_NAME}
   -lOpenNI2
-  -ldw # for stacktrace
+  ${ASTRA_CAMERA_OPTIONAL_LIBRARIES}
   -L${ORBBEC_OPENNI2_REDIST}
   ${catkin_LIBRARIES}
   ${CMAKE_THREAD_LIBS_INIT}

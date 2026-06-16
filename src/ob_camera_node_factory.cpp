@@ -21,12 +21,15 @@
 #include <unistd.h>
 
 #include <atomic>
+#ifdef ASTRA_CAMERA_HAS_BACKWARD_ROS
 #include <backward_ros/backward.hpp>
+#endif
 #include <boost/filesystem.hpp>
 #include <cassert>
 #include <cerrno>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
 #include <cstring>
 #include <memory>
 #include <random>
@@ -36,7 +39,9 @@
 
 namespace astra_camera {
 
+#ifdef ASTRA_CAMERA_HAS_BACKWARD_ROS
 backward::SignalHandling OBCameraNodeFactory::sh;
+#endif
 
 std::string g_camera_name = "camera";
 
@@ -67,10 +72,12 @@ void signalHandler(int signum) {
   if (log_file.is_open()) {
     log_file << "Received signal: " << signum << std::endl;
 
+#ifdef ASTRA_CAMERA_HAS_BACKWARD_ROS
     backward::StackTrace st;
     st.load_here(32);  // Capture stack
     backward::Printer p;
     p.print(st, log_file);  // Print stack to log file
+#endif
   }
 
   log_file.close();
